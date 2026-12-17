@@ -29,7 +29,7 @@ a.btn{display:inline-block;text-decoration:none;background:var(--acc);color:var(
 a.map{display:inline-block;margin:2px 0 8px;color:var(--acc);font-weight:600}
 .num{direction:ltr;unicode-bidi:embed;display:inline-block}
 .form{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:12px;margin-top:6px}
-.ph{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;background:none;font-weight:800;font-size:1.05rem;padding:4px 0;text-align:right}.ph .ar{color:var(--mute)}.place{padding:10px 14px;margin-bottom:8px}body.ro #copy,body.ro .form,body.ro [data-ep],body.ro [data-dl],body.ro [data-ex],body.ro [data-dp],body.ro .lb{display:none}textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;font:inherit;margin:8px 0}.pst{margin-top:10px}textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);margin:8px 0;font:inherit;color:inherit}.pd{margin-top:10px}.pd summary{display:none}a.btn.wa{background:#1f8f4d;color:#fff}.set{margin:12px 0;color:var(--mute)}.set summary{cursor:pointer}.st{color:var(--mute);font-size:.85rem;margin:0 0 10px}.addr{color:var(--mute);margin:0 0 8px}.gc{display:flex;width:100%;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:8px;font-weight:800;font-size:1.05rem;text-align:right}
+.ph{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;background:none;font-weight:800;font-size:1.05rem;padding:4px 0;text-align:right}.ph .ar{color:var(--mute)}.place{padding:10px 14px;margin-bottom:8px}body.ro #copy,body.ro .form,body.ro [data-ep],body.ro [data-dl],body.ro [data-ex],body.ro [data-dp],body.ro .lb{display:none}textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;font:inherit;margin:8px 0}.pst{margin-top:10px}textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);margin:8px 0;font:inherit;color:inherit}.pd{margin-top:10px}.pd summary{display:none}a.btn.wa{background:#1f8f4d;color:#fff}.set{margin:12px 0;color:var(--mute)}.set summary{cursor:pointer}.st{color:var(--mute);font-size:.85rem;margin:0 0 10px}.addr{color:var(--mute);margin:0 0 8px}.tabs{display:flex;gap:6px;margin:6px 0 12px}.tab{flex:1;font-weight:800;padding:10px 4px;font-size:.95rem}.tab.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}.gc{display:flex;width:100%;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:8px;font-weight:800;font-size:1.05rem;text-align:right}
 .cnt{color:var(--mute);font-weight:600;font-size:.9rem}
 .gbar{display:flex;align-items:center;gap:10px;margin:8px 0 12px;flex-wrap:wrap}.gbar b{font-size:1.15rem}
 .gl{color:var(--mute);font-weight:400;font-size:.8rem}
@@ -44,6 +44,7 @@ select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8
 <h1>دليل مخازن الأدوية</h1>
 <p id="st" class="st">جاري الاتصال...</p>
 <p id="onl" class="st" hidden></p>
+<div class="tabs"><button class="tab on" data-sec="stores">🏭 المخازن <small id="c_stores"></small></button><button class="tab" data-sec="pharm">💊 الصيدليات <small id="c_pharm"></small></button><button class="tab" data-sec="otc">🧴 OTC <small id="c_otc"></small></button></div>
 <input id="q" placeholder="ابحث باسم المكان أو الشخص أو الرقم" aria-label="بحث">
 <details class="form" id="addBox">
 <summary><b>＋ إضافة مكان جديد</b></summary>
@@ -90,19 +91,23 @@ function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lset(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 GH.token=ls("gh-token")||"";GH.repo=ls("gh-repo")||"";
 if(!GH.repo){var hn=location.hostname,p1=location.pathname.split("/").filter(Boolean)[0];if(/\.github\.io$/.test(hn))GH.repo=hn.split(".")[0]+"/"+((p1&&p1.indexOf(".")<0)?p1:hn)}
-var baseSha="",dirty=false,saving=false,again=false,etag="";
-try{var cc=JSON.parse(ls("gh-cache")||"null");if(cc&&cc.data&&cc.repo===GH.repo){data=cc.data;baseSha=cc.sha||"";dirty=!!cc.dirty}}catch(e){}
-function cacheSave(){lset("gh-cache",JSON.stringify({repo:GH.repo,data:data,sha:baseSha,dirty:dirty,ts:Date.now()}))}
+function mk(file,ck,d,create){return{file:file,ck:ck,data:d,sha:"",dirty:false,saving:false,again:false,etag:"",create:create}}
+var SECS={stores:mk("data.json","gh-cache",S.data,false),pharm:mk("pharmacies.json","gh-cache-ph",[],true),otc:mk("otc.json","gh-cache-otc",[],true)};
+var PH={stores:["ابحث باسم المخزن أو الشخص أو الرقم","اسم المخزن / المنطقة (مثال: مخزن النور / طنطا)"],pharm:["ابحث باسم الصيدلية أو الشخص أو الرقم","اسم الصيدلية / المنطقة (مثال: صيدلية النور / طنطا)"],otc:["ابحث بالاسم أو الشخص أو الرقم","الاسم / المنطقة (مثال: شركة النور / طنطا)"]};
+var sec="stores",X=SECS.stores;
+Object.keys(SECS).forEach(function(k){var x=SECS[k];try{var cc=JSON.parse(ls(x.ck)||"null");if(cc&&cc.data&&cc.repo===GH.repo){x.data=cc.data;x.sha=cc.sha||"";x.dirty=!!cc.dirty}}catch(e){}});
+data=X.data;
+function cacheSave(x){x=x||X;lset(x.ck,JSON.stringify({repo:GH.repo,data:x.data,sha:x.sha,dirty:x.dirty,ts:Date.now()}))}
 function stt(m){var e=document.getElementById("st");if(e)e.textContent=m}
 function tm(){return new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"})}
-function ghUrl(){return"https://api.github.com/repos/"+GH.repo+"/contents/data.json"}
+function ghUrl(x){return"https://api.github.com/repos/"+GH.repo+"/contents/"+x.file}
 function authH(){return{Authorization:"Bearer "+GH.token,Accept:"application/vnd.github+json"}}
 function dec(b){return JSON.parse(decodeURIComponent(escape(atob(String(b).replace(/\s/g,"")))))}
 function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o,null,1))))}
-function busy(){return saving||again||dirty||ed!==null}
-function unlock(){if(GH.token&&GH.repo&&baseSha)document.body.classList.remove("ro")}
-function apply(arr,sha){if(JSON.stringify(arr)!==JSON.stringify(data)){data=arr;render()}if(sha)baseSha=sha;cacheSave();unlock()}
-function fail(c){stt("⚠ تعذر تحديث الداتا"+(c==="offline"?" (مفيش اتصال)":" (كود "+c+")")+" — المعروض آخر نسخة محفوظة، وبياناتك ما اتمسحتش"+(dirty?" (وفيه تعديلات لسه مارفعتش، محفوظة على جهازك)":""))}
+function busy(x){return x.saving||x.again||x.dirty||(x===X&&ed!==null)}
+function unlock(){document.body.classList.toggle("ro",!(GH.token&&GH.repo&&X.sha))}
+function apply(x,arr,sha){if(JSON.stringify(arr)!==JSON.stringify(x.data)){x.data=arr;if(x===X){data=arr;render()}}if(sha)x.sha=sha;cacheSave(x);if(x===X)unlock();updTabs()}
+function fail(c){stt("⚠ تعذر تحديث الداتا"+(c==="offline"?" (مفيش اتصال)":" (كود "+c+")")+" — المعروض آخر نسخة محفوظة، وبياناتك ما اتمسحتش"+(X.dirty?" (وفيه تعديلات لسه مارفعتش، محفوظة على جهازك)":""))}
 function mergeData(rem,loc){
  var nm=function(x){return String(x).replace(/[\s\/\-_.]+/g,"")};
  var out=JSON.parse(JSON.stringify(rem)),ix={};out.forEach(function(p){ix[nm(p.n)]=p});
@@ -112,44 +117,64 @@ function mergeData(rem,loc){
   var have={};q.p.forEach(function(x){have[String(x.t).replace(/\D/g,"")]=1});
   p.p.forEach(function(x){var d=String(x.t).replace(/\D/g,"");if(!have[d]){q.p.push(x);have[d]=1}})});
  return out}
-function loadRemote(){
- if(!GH.repo||document.hidden||busy())return;
+function loadRemote(x){
+ x=x||X;
+ if(!GH.repo||document.hidden||busy(x))return;
+ var show=function(m){if(x===X)stt(m)};
  if(GH.token){
-  var hd=authH();if(etag)hd["If-None-Match"]=etag;
-  fetch(ghUrl(),{headers:hd,cache:"no-store"}).then(function(r){
-   if(r.status===304){stt("● متصل بـ GitHub — آخر فحص "+tm());return null}
-   if(!r.ok){fail(r.status);return null}
-   etag=r.headers.get("ETag")||"";return r.json()
-  }).then(function(j){if(!j||busy())return;var o=dec(j.content);if(o&&o.data){apply(o.data,j.sha);stt("● متصل بـ GitHub — آخر تحديث "+tm())}}).catch(function(){fail("offline")})
+  var hd=authH();if(x.etag)hd["If-None-Match"]=x.etag;
+  fetch(ghUrl(x),{headers:hd,cache:"no-store"}).then(function(r){
+   if(r.status===304){show("● متصل بـ GitHub — آخر فحص "+tm());return null}
+   if(r.status===404&&x.create)return{missing:true};
+   if(!r.ok){if(x===X)fail(r.status);return null}
+   x.etag=r.headers.get("ETag")||"";return r.json()
+  }).then(function(j){
+   if(!j||busy(x))return;
+   if(j.missing){x.sha="new";cacheSave(x);if(x===X)unlock();show("● متصل — القسم ده فاضي لسه، ضيف أول واحد");return}
+   var o=dec(j.content);if(o&&o.data){apply(x,o.data,j.sha);show("● متصل بـ GitHub — آخر تحديث "+tm())}
+  }).catch(function(){if(x===X)fail("offline")})
  }else{
-  fetch("data.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok){fail(r.status);return null}return r.json()}).then(function(o){if(o&&o.data&&!busy()){apply(o.data);stt("● متصل — آخر تحديث "+tm())}}).catch(function(){fail("offline")})
+  fetch(x.file+"?t="+Date.now(),{cache:"no-store"}).then(function(r){if(r.status===404&&x.create)return{data:[]};if(!r.ok){if(x===X)fail(r.status);return null}return r.json()}).then(function(o){if(o&&o.data&&!busy(x)){apply(x,o.data);show("● متصل — آخر تحديث "+tm())}}).catch(function(){if(x===X)fail("offline")})
  }
 }
-async function flush(){
- saving=true;var tries=0;
+async function flush(x){
+ x=x||X;x.saving=true;var tries=0;
  try{
-  while(again){
-   again=false;
-   var pr=await fetch(ghUrl(),{method:"PUT",headers:authH(),body:JSON.stringify({message:"update data",content:enc({data:data}),sha:baseSha})});
-   if(pr.ok){var j=await pr.json();baseSha=j.content.sha;dirty=false;etag="";cacheSave();stt("● متصل — اتحفظ على GitHub "+tm());say("اتحفظ على GitHub ✓");continue}
+  while(x.again){
+   x.again=false;
+   var body={message:"update "+x.file,content:enc({data:x.data})};if(x.sha&&x.sha!=="new")body.sha=x.sha;
+   var pr=await fetch(ghUrl(x),{method:"PUT",headers:authH(),body:JSON.stringify(body)});
+   if(pr.ok){var j=await pr.json();x.sha=j.content.sha;x.dirty=false;x.etag="";cacheSave(x);if(x===X)stt("● متصل — اتحفظ على GitHub "+tm());say("اتحفظ على GitHub ✓");continue}
    if((pr.status===409||pr.status===422)&&tries<3){
     tries++;
-    var gr=await fetch(ghUrl(),{headers:authH(),cache:"no-store"});
+    var gr=await fetch(ghUrl(x),{headers:authH(),cache:"no-store"});
+    if(gr.status===404){x.sha="new";x.again=true;continue}
     if(!gr.ok)throw new Error(gr.status);
-    var g=await gr.json();var ro=dec(g.content);
-    data=mergeData(ro.data||[],data);baseSha=g.sha;cacheSave();render();again=true;continue}
+    var g=await gr.json();var rm=dec(g.content);
+    x.data=mergeData(rm.data||[],x.data);if(x===X)data=x.data;x.sha=g.sha;cacheSave(x);if(x===X)render();x.again=true;continue}
    throw new Error(pr.status)
   }
  }catch(e){
-  dirty=true;cacheSave();
+  x.dirty=true;cacheSave(x);
   var c=String(e.message);
   say(c==="403"?"التوكن مش مدّي صلاحية الكتابة. تعديلاتك محفوظة على جهازك وهتترفع لما الصلاحية تتصلح":"تعذر الرفع على GitHub. تعديلاتك محفوظة على جهازك وهتترفع تلقائياً");
-  stt("⚠ فيه تعديلات لسه مارفعتش على GitHub (كود "+c+"). محفوظة على جهازك ومش هتضيع");
+  if(x===X)stt("⚠ فيه تعديلات لسه مارفعتش على GitHub (كود "+c+"). محفوظة على جهازك ومش هتضيع");
  }
- saving=false;
+ x.saving=false;
 }
+function updTabs(){Object.keys(SECS).forEach(function(k){var e=document.getElementById("c_"+k);if(e)e.textContent="("+SECS[k].data.length+")"})}
+function setSec(n){
+ if(n===sec)return;
+ X.data=data;sec=n;X=SECS[n];data=X.data;view=null;cur=null;ed=null;cf=null;bkPend=null;
+ document.getElementById("q").value="";document.getElementById("pg").value="";
+ document.getElementById("q").placeholder=PH[n][0];document.getElementById("pn").placeholder=PH[n][1];
+ Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){t.classList.toggle("on",t.dataset.sec===n)});
+ document.getElementById("bkmsg").innerHTML="";bkUndoShow();
+ unlock();
+ if(!GH.repo)stt("الصفحة دي مش مربوطة بريبو GitHub");else if(GH.token&&!X.sha)stt("جاري تحميل الداتا من GitHub... التعديل هيتفتح بعدها");
+ loadRemote(X);render();window.scrollTo(0,0)}
 function save(){try{location.hash=cur===null?"":"p-"+cur}catch(e){}persist()}
-function persist(){if(!GH.token||!GH.repo||!baseSha){say("لازم تدخل التوكن وتستنى تحميل الداتا من GitHub الأول");return}dirty=true;cacheSave();again=true;if(!saving)flush()}
+function persist(){if(!GH.token||!GH.repo||!X.sha){say("لازم تدخل التوكن وتستنى تحميل الداتا من GitHub الأول");return}X.data=data;X.dirty=true;cacheSave(X);X.again=true;if(!X.saving)flush(X)}
 function say(t){document.getElementById("msg").textContent=t;setTimeout(function(){document.getElementById("msg").textContent=""},2500)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function waNum(t){var d=String(t).replace(/\D/g,"");if(/^01\d{9}$/.test(d))return"20"+d.slice(1);if(/^201\d{9}$/.test(d))return d;return""}
@@ -200,6 +225,7 @@ function gbarHtml(){return'<div class="gbar"><button data-gv="">→ كل الم�
 var ed=null,cf=null,cur=null;
 function ask(k){cf=k;render();setTimeout(function(){if(cf===k){cf=null;render()}},4000)}
 function render(){
+ updTabs();
  var q=document.getElementById("q").value.trim().toLowerCase();
  var h="";
  var home=(view===null&&!q);
@@ -229,7 +255,7 @@ function render(){
   });
   h+='<div class="form"><input placeholder="الاسم" id="w'+i+'"><input placeholder="الوظيفة / القسم" id="r'+i+'"><input placeholder="رقم التليفون" id="t'+i+'" inputmode="tel" dir="ltr"><button class="main" data-ap="'+i+'">إضافة رقم</button> <button data-imp="'+i+'">استيراد من جهات الاتصال</button><details class="pd"><summary><b>لصق أسماء وأرقام</b></summary><textarea id="ta'+i+'" rows="6" placeholder="سطر لكل شخص، مثال:\nإبراهيم 01012345678"></textarea><button class="main" data-pi="'+i+'">استيراد</button></details></div></section>';
  });
- document.getElementById("list").innerHTML=h||'<div class="empty">مفيش أماكن لسه. ضيف أول مكان من تحت.</div>';
+ document.getElementById("list").innerHTML=h||'<div class="empty">'+(document.body.classList.contains("ro")?"لسه مفيش بيانات في القسم ده.":"مفيش حاجة هنا لسه. ضيف أول واحد من فوق.")+'</div>';
 }
 document.addEventListener("click",function(e){
  var ca=e.target.closest("a[data-call]");
@@ -237,7 +263,7 @@ document.addEventListener("click",function(e){
  var lb=e.target.closest("label[data-impf]");if(lb){impTo=+lb.dataset.impf;return}
  var b=e.target.closest("button");if(!b)return;
  var d=b.dataset;
- if(b.id==="gsave"){var rp=document.getElementById("gr").value.trim(),tk=document.getElementById("gt").value.trim();if(!rp||!tk){say("اكتب الريبو والتوكن");return}GH.repo=rp;GH.token=tk;try{localStorage.setItem("gh-repo",rp);localStorage.setItem("gh-token",tk)}catch(er){}etag="";document.getElementById("gt").value="";stt("جاري تحميل الداتا من GitHub...");say("تم. هيتفتح التعديل أول ما الداتا تتحمل");render();loadRemote();return}
+ if(b.id==="gsave"){var rp=document.getElementById("gr").value.trim(),tk=document.getElementById("gt").value.trim();if(!rp||!tk){say("اكتب الريبو والتوكن");return}GH.repo=rp;GH.token=tk;try{localStorage.setItem("gh-repo",rp);localStorage.setItem("gh-token",tk)}catch(er){}Object.keys(SECS).forEach(function(k){SECS[k].etag=""});document.getElementById("gt").value="";stt("جاري تحميل الداتا من GitHub...");say("تم. هيتفتح التعديل أول ما الداتا تتحمل");render();loadAll();return}
  if(b.id==="gout"){GH.token="";try{localStorage.removeItem("gh-token")}catch(er){}document.body.classList.add("ro");say("تم الخروج");render();return}
  if(b.id==="pub"){persist();return}
  if(d.pst!==undefined){impTo=+d.pst;var out=[];document.getElementById("pt"+d.pst).value.split(/\r?\n/).forEach(function(ln){var m=/\+?\d[\d\s\-]{4,}\d/.exec(ln);if(!m)return;out.push({w:ln.replace(m[0],"").replace(/[:\-,،;|]+/g," ").trim(),t:m[0].trim()})});addC(out);return}
@@ -250,10 +276,11 @@ document.addEventListener("click",function(e){
   addC(out);return}
  if(d.rs!==undefined){
   if(d.rs==="no"||!bkPend){bkPend=null;bkMsg("");return}
-  if(!(GH.token&&baseSha)){say("لازم تكون مسجل بالتوكن والداتا متحملة");return}
-  lset("gh-prerestore",JSON.stringify({ts:Date.now(),data:data}));
+  if(!(GH.token&&X.sha)){say("لازم تكون مسجل بالتوكن والداتا متحملة");return}
+  lset(("gh-prerestore-"+sec),JSON.stringify({ts:Date.now(),data:data}));
   data=(d.rs==="merge")?mergeData(data,bkPend):bkPend;
   bkPend=null;bkMsg("");cur=null;ed=null;view=null;save();render();bkUndoShow();say(d.rs==="merge"?"تم الدمج":"تمت الاستعادة، وفيه زرار تراجع")}
+ if(d.sec!==undefined){setSec(d.sec);return}
  if(d.gv!==undefined){view=d.gv===""?null:d.gv;cur=null;ed=null;cf=null;document.getElementById("pg").value=view||"";render();window.scrollTo(0,0);return}
  if(b.id==="addPlace"){
   var n=document.getElementById("pn").value.trim(),l=document.getElementById("pl").value.trim();
@@ -299,11 +326,11 @@ var impTo=null;
 function addC(list){var pl=data[impTo];if(!pl)return;var n=0;list.forEach(function(c){var t=(c.t||"").trim();if(!t)return;var dg=t.replace(/\D/g,"");if(pl.p.some(function(x){return x.t.replace(/\D/g,"")===dg}))return;pl.p.push({t:t,w:(c.w||"").trim()||"بدون اسم",r:""});n++});if(n){save();render();say("تم استيراد "+n+" رقم")}else say("مفيش أرقام جديدة للاستيراد")}
 document.getElementById("vcf").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var out=[];String(rd.result).split(/BEGIN:VCARD/i).slice(1).forEach(function(blk){var m=/^FN[^:\r\n]*:(.*)$/im.exec(blk);var nm=m?m[1].trim():"";var re=/^(?:item\d+\.)?TEL[^:\r\n]*:(.+)$/gim,t;while((t=re.exec(blk)))out.push({w:nm,t:t[1].trim()})});addC(out);e.target.value=""};rd.readAsText(f)});
 var bkPend=null;
-function bkUndoShow(){var u=document.getElementById("bkundo");if(u)u.hidden=!ls("gh-prerestore")}
+function bkUndoShow(){var u=document.getElementById("bkundo");if(u)u.hidden=!ls(("gh-prerestore-"+sec))}
 function bkMsg(h){document.getElementById("bkmsg").innerHTML=h}
 document.getElementById("bkdl").addEventListener("click",function(){
  var blob=new Blob([JSON.stringify({exported:new Date().toISOString(),data:data},null,1)],{type:"application/json"});
- var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backup-"+new Date().toISOString().slice(0,10)+".json";
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="backup-"+sec+"-"+new Date().toISOString().slice(0,10)+".json";
  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);say("اتنزلت النسخة الاحتياطية")});
 document.getElementById("bkfile").addEventListener("change",function(e){
  var f=e.target.files[0];e.target.value="";if(!f)return;
@@ -322,16 +349,17 @@ document.getElementById("bkfile").addEventListener("change",function(e){
  };
  rd.readAsText(f)});
 document.getElementById("bkundo").addEventListener("click",function(){
- try{var pr=JSON.parse(ls("gh-prerestore")||"null");if(!pr||!Array.isArray(pr.data))return;data=pr.data;cur=null;ed=null;save();render();say("رجعنا للداتا اللي قبل آخر استعادة")}catch(er){say("تعذر التراجع")}});
+ try{var pr=JSON.parse(ls(("gh-prerestore-"+sec))||"null");if(!pr||!Array.isArray(pr.data))return;data=pr.data;cur=null;ed=null;save();render();say("رجعنا للداتا اللي قبل آخر استعادة")}catch(er){say("تعذر التراجع")}});
 bkUndoShow();
 document.getElementById("pg").innerHTML=govOpts("");
 var hm=/^#p-(\d+)$/.exec(location.hash||"");if(hm&&data[hm[1]])cur=+hm[1];
 render();
 document.getElementById("gr").value=GH.repo;
 unlock();
-if(!GH.repo)stt("الصفحة دي مش مربوطة بريبو GitHub");else if(GH.token&&!baseSha)stt("جاري تحميل الداتا من GitHub... التعديل هيتفتح بعدها");
-if(dirty&&GH.token&&baseSha){again=true;flush()}
-loadRemote();setInterval(loadRemote,15000);
+if(!GH.repo)stt("الصفحة دي مش مربوطة بريبو GitHub");else if(GH.token&&!X.sha)stt("جاري تحميل الداتا من GitHub... التعديل هيتفتح بعدها");
+Object.keys(SECS).forEach(function(k){var x=SECS[k];if(x.dirty&&GH.token&&x.sha){x.again=true;flush(x)}});
+function loadAll(){Object.keys(SECS).forEach(function(k){loadRemote(SECS[k])})}
+loadAll();setInterval(loadAll,15000);updTabs();
 var FB="https://numphar-bc08f-default-rtdb.firebaseio.com",cid=ls("cid"),off=0;
 if(!cid){cid=Math.random().toString(36).slice(2,10);lset("cid",cid)}
 function ping(){if(document.hidden)return;
@@ -343,15 +371,23 @@ function countOnline(){
  fetch(FB+"/online.json").then(function(r){return r.json()}).then(function(o){
   var n=0,now=Date.now()+off,old=[];o=o||{};
   Object.keys(o).forEach(function(k){var t=(o[k]||{}).t||0;if(now-t<75000)n++;else if(now-t>600000)old.push(k)});
-  el.hidden=false;el.textContent="👥 أونلاين دلوقتي: "+n;
+  el.hidden=false;el.textContent="👥 أونلاين دلوقتي: "+n+statTxt;
   old.forEach(function(k){fetch(FB+"/online/"+k+".json",{method:"DELETE"}).catch(function(){})})
  }).catch(function(){})}
-ping();setInterval(ping,30000);loadOv();setInterval(loadOv,60000);
+ping();setInterval(ping,30000);
+(function(){try{
+ if(!GH.token){
+  if(!sessionStorage.getItem("vc")){sessionStorage.setItem("vc","1");fetch(FB+"/stats/visits.json",{method:"PUT",body:JSON.stringify({".sv":{"increment":1}})}).catch(function(){})}
+  if(!ls("seen")){lset("seen","1");fetch(FB+"/stats/uniques.json",{method:"PUT",body:JSON.stringify({".sv":{"increment":1}})}).catch(function(){})}
+ }}catch(e){}})();
+var statTxt="";
+function loadStats(){fetch(FB+"/stats.json").then(function(r){return r.ok?r.json():null}).then(function(o){if(o){statTxt=" • 👁 إجمالي الزيارات: "+(o.visits||0)+" • أجهزة مختلفة: "+(o.uniques||0)}}).catch(function(){})}
+loadStats();setInterval(loadStats,60000);loadOv();setInterval(loadOv,60000);
 setTimeout(countOnline,1500);setInterval(countOnline,15000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden){ping();setTimeout(countOnline,1000)}});
 window.addEventListener("pagehide",function(){try{fetch(FB+"/online/"+cid+".json",{method:"DELETE",keepalive:true})}catch(e){}});
-setInterval(function(){if(dirty&&!saving&&GH.token&&baseSha){again=true;flush()}},30000);
-document.addEventListener("visibilitychange",function(){if(!document.hidden){etag="";loadRemote()}});
+setInterval(function(){Object.keys(SECS).forEach(function(k){var x=SECS[k];if(x.dirty&&!x.saving&&GH.token&&x.sha){x.again=true;flush(x)}})},30000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden){Object.keys(SECS).forEach(function(k){SECS[k].etag=""});loadAll()}});
 
 </script>
 
