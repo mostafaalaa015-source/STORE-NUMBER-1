@@ -29,7 +29,7 @@ a.btn{display:inline-block;text-decoration:none;background:var(--acc);color:var(
 a.map{display:inline-block;margin:2px 0 8px;color:var(--acc);font-weight:600}
 .num{direction:ltr;unicode-bidi:embed;display:inline-block}
 .form{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:12px;margin-top:6px}
-.ph{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;background:none;font-weight:800;font-size:1.05rem;padding:4px 0;text-align:right}.ph .ar{color:var(--mute)}.place{padding:10px 14px;margin-bottom:8px}body.ro #copy,body.ro .form,body.ro [data-ep],body.ro [data-dl],body.ro [data-ex],body.ro [data-dp],body.ro .lb{display:none}textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;font:inherit;margin:8px 0}.pst{margin-top:10px}textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);margin:8px 0;font:inherit;color:inherit}.pd{margin-top:10px}.pd summary{display:none}a.btn.wa{background:#1f8f4d;color:#fff}.set{margin:12px 0;color:var(--mute)}.set summary{cursor:pointer}.st{color:var(--mute);font-size:.85rem;margin:0 0 10px}.addr{color:var(--mute);margin:0 0 8px}.tabs{display:flex;gap:6px;margin:6px 0 12px}.tab{flex:1;font-weight:800;padding:10px 4px;font-size:.95rem}.tab.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}.gc{display:flex;width:100%;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:8px;font-weight:800;font-size:1.05rem;text-align:right}
+.ph{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;background:none;font-weight:800;font-size:1.05rem;padding:4px 0;text-align:right}.ph .ar{color:var(--mute)}.place{padding:10px 14px;margin-bottom:8px}body.ro #copy,body.ro .form,body.ro [data-ep],body.ro [data-dl],body.ro [data-ex],body.ro [data-dp],body.ro .lb{display:none}textarea{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;font:inherit;margin:8px 0}.pst{margin-top:10px}textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);margin:8px 0;font:inherit;color:inherit}.pd{margin-top:10px}.pd summary{display:none}a.btn.wa{background:#1f8f4d;color:#fff}.set{margin:12px 0;color:var(--mute)}.set summary{cursor:pointer}.st{color:var(--mute);font-size:.85rem;margin:0 0 10px}.addr{color:var(--mute);margin:0 0 8px}.tabs{display:flex;gap:6px;margin:6px 0 12px}.tab{flex:1;font-weight:800;padding:10px 4px;font-size:.95rem}.tab.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}.ck{display:block;margin:4px 0 10px;color:var(--ink)}.ck input{width:auto;margin:0 0 0 6px}.gc{display:flex;width:100%;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:8px;font-weight:800;font-size:1.05rem;text-align:right}
 .cnt{color:var(--mute);font-weight:600;font-size:.9rem}
 .gbar{display:flex;align-items:center;gap:10px;margin:8px 0 12px;flex-wrap:wrap}.gbar b{font-size:1.15rem}
 .gl{color:var(--mute);font-weight:400;font-size:.8rem}
@@ -52,6 +52,7 @@ select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8
 <input id="pn" placeholder="اسم المكان (مثال: مخزن رضا عطية - كفر الشيخ)">
 <input id="pl" placeholder="رابط اللوكيشن (من خرائط جوجل)" dir="ltr">
 <select id="pg" aria-label="المحافظة"></select>
+<label id="potw" class="ck" style="display:none"><input type="checkbox" id="pot"> يظهر كمان في OTC</label>
 <button class="main" id="addPlace">حفظ المكان</button>
 </div>
 </details>
@@ -92,8 +93,8 @@ function lset(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 GH.token=ls("gh-token")||"";GH.repo=ls("gh-repo")||"";
 if(!GH.repo){var hn=location.hostname,p1=location.pathname.split("/").filter(Boolean)[0];if(/\.github\.io$/.test(hn))GH.repo=hn.split(".")[0]+"/"+((p1&&p1.indexOf(".")<0)?p1:hn)}
 function mk(file,ck,d,create){return{file:file,ck:ck,data:d,sha:"",dirty:false,saving:false,again:false,etag:"",create:create}}
-var SECS={stores:mk("data.json","gh-cache",S.data,false),pharm:mk("pharmacies.json","gh-cache-ph",[],true),otc:mk("otc.json","gh-cache-otc",[],true)};
-var PH={stores:["ابحث باسم المخزن أو الشخص أو الرقم","اسم المخزن / المنطقة (مثال: مخزن النور / طنطا)"],pharm:["ابحث باسم الصيدلية أو الشخص أو الرقم","اسم الصيدلية / المنطقة (مثال: صيدلية النور / طنطا)"],otc:["ابحث بالاسم أو الشخص أو الرقم","الاسم / المنطقة (مثال: شركة النور / طنطا)"]};
+var SECS={stores:mk("data.json","gh-cache",S.data,false),pharm:mk("pharmacies.json","gh-cache-ph",[],true)};
+var PH={stores:["ابحث باسم المخزن أو الشخص أو الرقم","اسم المخزن / المنطقة (مثال: مخزن النور / طنطا)"],pharm:["ابحث باسم الصيدلية أو الشخص أو الرقم","اسم الصيدلية / المنطقة (مثال: صيدلية النور / طنطا)"],otc:["ابحث باسم الصيدلية أو الشخص أو الرقم","اسم الصيدلية / المنطقة (مثال: صيدلية النور / طنطا)"]};
 var sec="stores",X=SECS.stores;
 Object.keys(SECS).forEach(function(k){var x=SECS[k];try{var cc=JSON.parse(ls(x.ck)||"null");if(cc&&cc.data&&cc.repo===GH.repo){x.data=cc.data;x.sha=cc.sha||"";x.dirty=!!cc.dirty}}catch(e){}});
 data=X.data;
@@ -113,7 +114,7 @@ function mergeData(rem,loc){
  var out=JSON.parse(JSON.stringify(rem)),ix={};out.forEach(function(p){ix[nm(p.n)]=p});
  loc.forEach(function(p){var q=ix[nm(p.n)];
   if(!q){q=JSON.parse(JSON.stringify(p));out.push(q);ix[nm(p.n)]=q;return}
-  if(!q.l&&p.l)q.l=p.l;if(!q.a&&p.a)q.a=p.a;
+  if(!q.l&&p.l)q.l=p.l;if(!q.a&&p.a)q.a=p.a;if(p.otc&&!q.otc)q.otc=true;
   var have={};q.p.forEach(function(x){have[String(x.t).replace(/\D/g,"")]=1});
   p.p.forEach(function(x){var d=String(x.t).replace(/\D/g,"");if(!have[d]){q.p.push(x);have[d]=1}})});
  return out}
@@ -162,13 +163,24 @@ async function flush(x){
  }
  x.saving=false;
 }
-function updTabs(){Object.keys(SECS).forEach(function(k){var e=document.getElementById("c_"+k);if(e)e.textContent="("+SECS[k].data.length+")"})}
+function inSec(p){return sec!=="otc"||!!p.otc}
+function unit(){return sec==="stores"?"مخزن":"صيدلية"}
+function updTabs(){
+ var a=document.getElementById("c_stores"),b=document.getElementById("c_pharm"),c=document.getElementById("c_otc");
+ if(a)a.textContent="("+SECS.stores.data.length+")";
+ if(b)b.textContent="("+SECS.pharm.data.length+")";
+ if(c)c.textContent="("+SECS.pharm.data.filter(function(p){return p.otc}).length+")"}
+function applySecUI(){
+ var n=sec;
+ document.getElementById("q").placeholder=PH[n][0];document.getElementById("pn").placeholder=PH[n][1];
+ var sm=document.querySelector("#addBox summary b");if(sm)sm.textContent=n==="stores"?"＋ إضافة مخزن جديد":"＋ إضافة صيدلية جديدة";
+ var w=document.getElementById("potw");if(w)w.style.display=n==="pharm"?"block":"none";
+ Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){t.classList.toggle("on",t.dataset.sec===n)})}
 function setSec(n){
  if(n===sec)return;
- X.data=data;sec=n;X=SECS[n];data=X.data;view=null;cur=null;ed=null;cf=null;bkPend=null;
+ X.data=data;sec=n;X=SECS[n==="otc"?"pharm":n];data=X.data;view=null;cur=null;ed=null;cf=null;bkPend=null;
  document.getElementById("q").value="";document.getElementById("pg").value="";
- document.getElementById("q").placeholder=PH[n][0];document.getElementById("pn").placeholder=PH[n][1];
- Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){t.classList.toggle("on",t.dataset.sec===n)});
+ applySecUI();
  document.getElementById("bkmsg").innerHTML="";bkUndoShow();
  unlock();
  if(!GH.repo)stt("الصفحة دي مش مربوطة بريبو GitHub");else if(GH.token&&!X.sha)stt("جاري تحميل الداتا من GitHub... التعديل هيتفتح بعدها");
@@ -182,7 +194,7 @@ function safeUrl(u){return /^https?:\/\//i.test(u)?u:""}
 var view=null,ov={},UN="غير مصنّف";
 var GOVS=[
 ["الغربية",["طنطا","محله","كفرالزيات","بسيون","قطور","سنطه","زفتي","سمنود","غربيه"]],
-["المنوفية",["شبينالكوم","منوف","شهداء","اشمون","باجور","بركهالسبع","قويسنا","تلا","سادات","منوفيه"]],
+["المنوفية",["شبينالكوم","منوف","شهداء","اشمون","باجور","بركهالسبع","قويسنا","تلا","سادات","منوفيه","شبرابخوم","زناره","شنتنه","جنزور","بابل","كفرصناديد","بخاتي","طوخطنبشا","طوخدلكه","كفرالشرفا","زوير","بتانون","مليج","امصالح","كفرالعرب","الماي","ميتخاقان","كومالاخضر","اصطباري"]],
 ["كفر الشيخ",["كفرالشيخ","رياض","حامول","مطوبس","دسوق","بيلا","فوه","سيديسالم","بلطيم","قلين","برلس"]],
 ["البحيرة",["دمنهور","كفرالدوار","رشيد","ادكو","حوشعيسي","دلنجات","كومحماده","ابوالمطامير","ايتايالبارود","بحيره","ابوحمص","شبراخيت"]],
 ["الدقهلية",["دكرنس","اجا","منصوره","ميتغمر","طلخا","شربين","سنبلاوين","دقهليه"]],
@@ -217,11 +229,11 @@ function govOpts(sel){return'<option value="">تلقائي (حسب اسم الم
 function ovPut(k,v){fetch(FB+"/govs/"+k+".json",{method:v?"PUT":"DELETE",body:v?JSON.stringify(v):undefined}).then(function(r){if(!r.ok)say("تعذر حفظ المحافظة")}).catch(function(){say("تعذر حفظ المحافظة")})}
 function setOv(name,g){var k=hk(name);if(g){ov[k]=g}else{delete ov[k]}ovPut(k,g)}
 function loadOv(){fetch(FB+"/govs.json").then(function(r){return r.ok?r.json():null}).then(function(o){if(o&&typeof o==="object"&&JSON.stringify(o)!==JSON.stringify(ov)){ov=o;render()}}).catch(function(){})}
-function govCounts(){var c={};data.forEach(function(p){var g=govOf(p);c[g]=(c[g]||0)+1});return c}
+function govCounts(){var c={};data.forEach(function(p){if(!inSec(p))return;var g=govOf(p);c[g]=(c[g]||0)+1});return c}
 function homeHtml(){
  var c=govCounts(),names=Object.keys(c).sort(function(a,b){if(a===UN)return 1;if(b===UN)return-1;return c[b]-c[a]});
- return names.map(function(g){return'<button class="gc" data-gv="'+esc(g)+'"><span>'+esc(g)+'</span><span class="cnt">'+c[g]+' مخزن ‹</span></button>'}).join("")}
-function gbarHtml(){return'<div class="gbar"><button data-gv="">→ كل المحافظات</button><b>'+esc(view)+'</b><span class="cnt">'+(govCounts()[view]||0)+' مخزن</span></div>'}
+ return names.map(function(g){return'<button class="gc" data-gv="'+esc(g)+'"><span>'+esc(g)+'</span><span class="cnt">'+c[g]+' '+unit()+' ‹</span></button>'}).join("")}
+function gbarHtml(){return'<div class="gbar"><button data-gv="">→ كل المحافظات</button><b>'+esc(view)+'</b><span class="cnt">'+(govCounts()[view]||0)+' '+unit()+'</span></div>'}
 var ed=null,cf=null,cur=null;
 function ask(k){cf=k;render();setTimeout(function(){if(cf===k){cf=null;render()}},4000)}
 function render(){
@@ -233,11 +245,12 @@ function render(){
  (home?[]:data).forEach(function(pl,i){
   var hit=!q||pl.n.toLowerCase().indexOf(q)>-1||pl.p.some(function(x){return(x.t+x.w+x.r).toLowerCase().indexOf(q)>-1});
   if(!hit)return;
+  if(!inSec(pl))return;
   if(view!==null&&govOf(pl)!==view)return;
   h+='<section class="place"><button class="ph" data-tg="'+i+'" aria-expanded="'+(cur===i)+'"><span>'+esc(pl.n)+(view===null?' <small class="gl">'+esc(govOf(pl))+'</small>':'')+(safeUrl(pl.l)?' <span class="pin" title="فيه لوكيشن">📍</span>':'')+'</span><span class="ar">'+(cur===i?'▴':'▾')+'</span></button>';
   if(cur!==i){h+='</section>';return}
   if(ed==="p"+i){
-   h+='<input id="en" value="'+esc(pl.n)+'" placeholder="اسم المكان"><input id="el" dir="ltr" value="'+esc(pl.l||"")+'" placeholder="رابط اللوكيشن"><select id="eg">'+govOpts(ov[hk(pl.n)]||"")+'</select><button class="main" data-sp="'+i+'">حفظ</button> <button data-ca="1">إلغاء</button>';
+   h+='<input id="en" value="'+esc(pl.n)+'" placeholder="اسم المكان"><input id="el" dir="ltr" value="'+esc(pl.l||"")+'" placeholder="رابط اللوكيشن"><select id="eg">'+govOpts(ov[hk(pl.n)]||"")+'</select>'+(sec!=="stores"?'<label class="ck"><input type="checkbox" id="eo"'+(pl.otc?" checked":"")+'> يظهر كمان في OTC</label>':"")+'<button class="main" data-sp="'+i+'">حفظ</button> <button data-ca="1">إلغاء</button>';
   }else{
    h+='<div class="top"><div style="flex:1"></div><button data-ep="'+i+'" aria-label="تعديل">✏️</button><button class="del'+(cf==="p"+i?" sure":"")+'" data-dl="'+i+'">'+(cf==="p"+i?"تأكيد الحذف؟":"🗑️")+'</button></div>';
   }
@@ -277,7 +290,7 @@ document.addEventListener("click",function(e){
  if(d.rs!==undefined){
   if(d.rs==="no"||!bkPend){bkPend=null;bkMsg("");return}
   if(!(GH.token&&X.sha)){say("لازم تكون مسجل بالتوكن والداتا متحملة");return}
-  lset(("gh-prerestore-"+sec),JSON.stringify({ts:Date.now(),data:data}));
+  lset(("gh-prerestore-"+(sec==="otc"?"pharm":sec)),JSON.stringify({ts:Date.now(),data:data}));
   data=(d.rs==="merge")?mergeData(data,bkPend):bkPend;
   bkPend=null;bkMsg("");cur=null;ed=null;view=null;save();render();bkUndoShow();say(d.rs==="merge"?"تم الدمج":"تمت الاستعادة، وفيه زرار تراجع")}
  if(d.sec!==undefined){setSec(d.sec);return}
@@ -285,7 +298,7 @@ document.addEventListener("click",function(e){
  if(b.id==="addPlace"){
   var n=document.getElementById("pn").value.trim(),l=document.getElementById("pl").value.trim();
   if(!n){say("اكتب اسم المكان");return}
-  data.unshift({n:n,l:l,p:[]});cur=0;ed=null;
+  var np={n:n,l:l,p:[]};if(sec==="otc"||(sec==="pharm"&&document.getElementById("pot").checked))np.otc=true;document.getElementById("pot").checked=false;data.unshift(np);cur=0;ed=null;
   var pg=document.getElementById("pg").value||view||"";if(pg&&pg!==autoGov(n))setOv(n,pg);
   save();
   document.getElementById("pn").value="";document.getElementById("pl").value="";
@@ -304,7 +317,7 @@ document.addEventListener("click",function(e){
   if(!nn){say("اكتب اسم المكان");return}
   var oldN=data[d.sp].n,eg=document.getElementById("eg").value;
   if(oldN!==nn&&ov[hk(oldN)]){setOv(oldN,"")}
-  data[d.sp].n=nn;data[d.sp].l=document.getElementById("el").value.trim();
+  data[d.sp].n=nn;data[d.sp].l=document.getElementById("el").value.trim();var eo=document.getElementById("eo");if(eo){if(eo.checked)data[d.sp].otc=true;else delete data[d.sp].otc}
   if(eg){if(eg!==autoGov(nn))setOv(nn,eg);else setOv(nn,"")}else{setOv(nn,"")}
   ed=null;save();render();say("تم الحفظ");return}
  if(d.sx){
@@ -326,7 +339,7 @@ var impTo=null;
 function addC(list){var pl=data[impTo];if(!pl)return;var n=0;list.forEach(function(c){var t=(c.t||"").trim();if(!t)return;var dg=t.replace(/\D/g,"");if(pl.p.some(function(x){return x.t.replace(/\D/g,"")===dg}))return;pl.p.push({t:t,w:(c.w||"").trim()||"بدون اسم",r:""});n++});if(n){save();render();say("تم استيراد "+n+" رقم")}else say("مفيش أرقام جديدة للاستيراد")}
 document.getElementById("vcf").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var out=[];String(rd.result).split(/BEGIN:VCARD/i).slice(1).forEach(function(blk){var m=/^FN[^:\r\n]*:(.*)$/im.exec(blk);var nm=m?m[1].trim():"";var re=/^(?:item\d+\.)?TEL[^:\r\n]*:(.+)$/gim,t;while((t=re.exec(blk)))out.push({w:nm,t:t[1].trim()})});addC(out);e.target.value=""};rd.readAsText(f)});
 var bkPend=null;
-function bkUndoShow(){var u=document.getElementById("bkundo");if(u)u.hidden=!ls(("gh-prerestore-"+sec))}
+function bkUndoShow(){var u=document.getElementById("bkundo");if(u)u.hidden=!ls(("gh-prerestore-"+(sec==="otc"?"pharm":sec)))}
 function bkMsg(h){document.getElementById("bkmsg").innerHTML=h}
 document.getElementById("bkdl").addEventListener("click",function(){
  var blob=new Blob([JSON.stringify({exported:new Date().toISOString(),data:data},null,1)],{type:"application/json"});
@@ -340,7 +353,7 @@ document.getElementById("bkfile").addEventListener("change",function(e){
    var o=JSON.parse(rd.result),arr=Array.isArray(o)?o:o.data;if(!Array.isArray(arr))throw 0;
    var clean=arr.filter(function(p){return p&&typeof p.n==="string"&&Array.isArray(p.p)}).map(function(p){
     var q={n:p.n,l:String(p.l||""),p:p.p.map(function(x){return{t:String(x.t||""),w:String(x.w||""),r:String(x.r||"")}})};
-    if(p.a)q.a=String(p.a);return q});
+    if(p.a)q.a=String(p.a);if(p.otc)q.otc=true;return q});
    if(!clean.length)throw 0;
    bkPend=clean;
    var np=clean.reduce(function(s,p){return s+p.p.length},0);
@@ -349,7 +362,7 @@ document.getElementById("bkfile").addEventListener("change",function(e){
  };
  rd.readAsText(f)});
 document.getElementById("bkundo").addEventListener("click",function(){
- try{var pr=JSON.parse(ls(("gh-prerestore-"+sec))||"null");if(!pr||!Array.isArray(pr.data))return;data=pr.data;cur=null;ed=null;save();render();say("رجعنا للداتا اللي قبل آخر استعادة")}catch(er){say("تعذر التراجع")}});
+ try{var pr=JSON.parse(ls(("gh-prerestore-"+(sec==="otc"?"pharm":sec)))||"null");if(!pr||!Array.isArray(pr.data))return;data=pr.data;cur=null;ed=null;save();render();say("رجعنا للداتا اللي قبل آخر استعادة")}catch(er){say("تعذر التراجع")}});
 bkUndoShow();
 document.getElementById("pg").innerHTML=govOpts("");
 var hm=/^#p-(\d+)$/.exec(location.hash||"");if(hm&&data[hm[1]])cur=+hm[1];
@@ -359,7 +372,7 @@ unlock();
 if(!GH.repo)stt("الصفحة دي مش مربوطة بريبو GitHub");else if(GH.token&&!X.sha)stt("جاري تحميل الداتا من GitHub... التعديل هيتفتح بعدها");
 Object.keys(SECS).forEach(function(k){var x=SECS[k];if(x.dirty&&GH.token&&x.sha){x.again=true;flush(x)}});
 function loadAll(){Object.keys(SECS).forEach(function(k){loadRemote(SECS[k])})}
-loadAll();setInterval(loadAll,15000);updTabs();
+loadAll();setInterval(loadAll,15000);updTabs();applySecUI();
 var FB="https://numphar-bc08f-default-rtdb.firebaseio.com",cid=ls("cid"),off=0;
 if(!cid){cid=Math.random().toString(36).slice(2,10);lset("cid",cid)}
 function ping(){if(document.hidden)return;
